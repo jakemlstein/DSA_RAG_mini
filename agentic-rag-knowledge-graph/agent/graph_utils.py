@@ -82,7 +82,7 @@ class GraphitiClient:
             llm_config = LLMConfig(
                 api_key=self.llm_api_key,
                 model=self.llm_choice,
-                small_model=self.llm_choice,  # Can be the same as main model
+                small_model=self.llm_choice,
                 base_url=self.llm_base_url,
             )
 
