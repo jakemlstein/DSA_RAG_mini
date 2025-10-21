@@ -9,6 +9,29 @@ from datetime import datetime, timezone
 import asyncio
 import re
 
+from ingestion.custom_model import entity_types, edge_types, edge_type_map
+from ingestion.custom_model import (
+    Legislation,
+    Chapter,
+    Article,
+    Recital,
+    Paragraph,
+    Sub_Paragraph,
+    Person,
+    Actor,
+    Requirement,
+)
+from ingestion.custom_model import (
+    hasPart,
+    isPartOf,
+    mentions,
+    relatesTo,
+    requires,
+    enforces,
+    isEnforcedBy,
+    reports,
+)
+
 from graphiti_core import Graphiti
 from dotenv import load_dotenv
 
@@ -117,6 +140,9 @@ class GraphBuilder:
                 await self.graph_client.add_episode(
                     episode_id=episode_id,
                     content=episode_content,
+                    entity_types=entity_types,
+                    edge_types=edge_types,
+                    edge_type_map=edge_type_map,
                     source=source_description,
                     timestamp=datetime.now(timezone.utc),
                     metadata={

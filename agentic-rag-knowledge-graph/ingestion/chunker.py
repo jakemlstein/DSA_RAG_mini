@@ -39,7 +39,7 @@ class ChunkingConfig:
     chunk_size: int = 1000
     chunk_overlap: int = 200
     max_chunk_size: int = 3000
-    min_chunk_size: int = 5
+    min_chunk_size: int = 2
     use_semantic_splitting: bool = True
     preserve_structure: bool = True
     chunking_strategy: str = "semantic"  # "semantic", "simple", or "legal"
@@ -190,11 +190,12 @@ class SemanticChunker:
         # Split on markdown headers, paragraphs, and other structural elements
         patterns = [
             r"\n#{1,6}\s+.+?\n",  # Markdown headers
-            #r"\n\n+",  # Multiple newlines (paragraph breaks)
-            # r"\n[-*+]\s+",  # List items
+            # r"\n\n+",  # Multiple newlines (paragraph breaks)
+            r"\n[-*+]\s+",  # List items
+            r"\n[-\s*+]\s+",  # List with whitespace
             # r"\n\d+\.\s+",  # Numbered lists
-            #r"\n```.*?```\n",  # Code blocks
-            #r"\n\|\s*.+?\|\s*\n",  # Tables
+            # r"\n```.*?```\n",  # Code blocks
+            # r"\n\|\s*.+?\|\s*\n",  # Tables
         ]
 
         # Split by patterns but keep the separators

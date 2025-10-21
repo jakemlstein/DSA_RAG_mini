@@ -18,6 +18,30 @@ from graphiti_core.embedder.openai import OpenAIEmbedder, OpenAIEmbedderConfig
 from graphiti_core.cross_encoder.openai_reranker_client import OpenAIRerankerClient
 from dotenv import load_dotenv
 
+
+from ingestion.custom_model import entity_types, edge_types, edge_type_map
+from ingestion.custom_model import (
+    Legislation,
+    Chapter,
+    Article,
+    Recital,
+    Paragraph,
+    Sub_Paragraph,
+    Person,
+    Actor,
+    Requirement,
+)
+from ingestion.custom_model import (
+    hasPart,
+    isPartOf,
+    mentions,
+    relatesTo,
+    requires,
+    enforces,
+    isEnforcedBy,
+    reports,
+)
+
 # Load environment variables
 load_dotenv()
 
@@ -140,17 +164,25 @@ class GraphitiClient:
         content: str,
         source: str,
         timestamp: Optional[datetime] = None,
+        edge_types: Dict[str, Any] = edge_types,
+        entity_types: Dict[str, Any] = entity_types,
+        edge_type_map: Dict[str, Any] = edge_type_map,
         metadata: Optional[Dict[str, Any]] = None,
+        type: Optional[str] = None,
     ):
         """
-        Add an episode to the knowledge graph.
+        Add an episode to the knowledge graph with custom entity and edge types.
 
         Args:
             episode_id: Unique episode identifier
             content: Episode content
             source: Source of the content
             timestamp: Episode timestamp
+            edge_types: selected edge type from the given list of edge types
+            entity_types: selected entity types from the given list of entity types
+            edge_type_map: edge type map the defines the possible relationships between entities using the given edge types and entity types
             metadata: Additional metadata
+            type: type of the episode
         """
         if not self._initialized:
             await self.initialize()
@@ -166,9 +198,12 @@ class GraphitiClient:
             source=EpisodeType.text,  # Always use text type for our content
             source_description=source,
             reference_time=episode_timestamp,
+            entity_types=entity_types,
+            edge_types=edge_types,
+            edge_type_map=edge_type_map,
         )
 
-        logger.info(f"Added episode {episode_id} to knowledge graph")
+        logger.info(f"Added episode {episode_id} to knowledge graph with custom models")
 
     async def search(
         self, query: str, center_node_distance: int = 2, use_hybrid_search: bool = True
